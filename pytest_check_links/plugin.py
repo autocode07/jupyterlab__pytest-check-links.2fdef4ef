@@ -92,10 +92,6 @@ def ensure_requests_session(config):
 
 class CheckLinks(pytest.File):
     """Check the links in a file"""
-    def __init__(self, parent=None, fspath=None, requests_session=None, check_anchors=False):
-        super(CheckLinks, self).__init__(fspath, parent)
-        self.check_anchors = check_anchors
-        self.requests_session = requests_session
 
     def _html_from_html(self):
         """Return HTML from an HTML file"""
