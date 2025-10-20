@@ -223,31 +223,6 @@ class LinkItem(pytest.Item):
     def reportinfo(self):
         return self.fspath, 0, self.description
 
-    def sleep(self, headers):
-        """Handle responses or errors with a Retry-After header.
-
-        https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.37
-        """
-        if headers is None:
-            return False
-
-        header = headers.get('Retry-After')
-
-        if header is None:
-            return False
-
-        if header == '1m0s':
-            sleep_time = 60
-        else:
-            try:
-                sleep_time = int(header)
-            except ValueError:
-                sleep_time = 10
-
-        time.sleep(sleep_time)
-
-        return True
-
     def handle_anchor(self, parsed, anchor):
         """Verify an anchor exists in the parsed HTML
         """
