@@ -90,7 +90,7 @@ def ensure_requests_session(config):
     return getattr(config.option, session_attr)
 
 
-class CheckLinks(pytest.File):
+class CheckLinks():
     """Check the links in a file"""
     def __init__(self, parent=None, fspath=None, requests_session=None, check_anchors=False):
         super(CheckLinks, self).__init__(fspath, parent)
