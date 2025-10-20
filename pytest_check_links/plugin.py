@@ -361,5 +361,5 @@ def extensions_str(extensions):
 def validate_extensions(extensions):
     invalid = set(extensions) - supported_extensions
     if invalid:
-        warnings.warn("C1", "Unsupported extensions for check-links: %s" %
+        warnings.warn("Unsupported extensions for check-links: %s" %
             extensions_str(invalid))
