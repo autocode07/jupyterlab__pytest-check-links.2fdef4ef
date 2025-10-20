@@ -54,6 +54,44 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     if config.option.links_ext:
         validate_extensions(config.option.links_ext)
+    
+    # Set up cache configuration
+    if hasattr(config.option, 'check_links_cache_name') or \
+       hasattr(config.option, 'check_links_cache_backend') or \
+       hasattr(config.option, 'check_links_cache_expire_after') or \
+       hasattr(config.option, 'check_links_cache_allowable_codes') or \
+       hasattr(config.option, 'check_links_cache_backend_opt'):
+        
+        cache_kwargs = {}
+        
+        if hasattr(config.option, 'check_links_cache_name') and config.option.check_links_cache_name:
+            cache_kwargs['cache_name'] = config.option.check_links_cache_name
+            
+        if hasattr(config.option, 'check_links_cache_backend') and config.option.check_links_cache_backend:
+            cache_kwargs['backend'] = config.option.check_links_cache_backend
+            
+        if hasattr(config.option, 'check_links_cache_expire_after') and config.option.check_links_cache_expire_after:
+            try:
+                cache_kwargs['expire_after'] = int(config.option.check_links_cache_expire_after)
+            except (ValueError, TypeError):
+                cache_kwargs['expire_after'] = config.option.check_links_cache_expire_after
+                
+        if hasattr(config.option, 'check_links_cache_allowable_codes') and config.option.check_links_cache_allowable_codes:
+            if isinstance(config.option.check_links_cache_allowable_codes, str):
+                try:
+                    codes = [int(x.strip()) for x in config.option.check_links_cache_allowable_codes.split(',')]
+                    cache_kwargs['allowable_codes'] = codes
+                except ValueError:
+                    pass
+            else:
+                cache_kwargs['allowable_codes'] = config.option.check_links_cache_allowable_codes
+                
+        if hasattr(config.option, 'check_links_cache_backend_opt') and config.option.check_links_cache_backend_opt:
+            if isinstance(config.option.check_links_cache_backend_opt, str) and ':' in config.option.check_links_cache_backend_opt:
+                opt, value = config.option.check_links_cache_backend_opt.split(':', 1)
+                cache_kwargs[opt] = value
+        
+        config.option.check_links_cache_kwargs = cache_kwargs
 
 
 def pytest_collect_file(path, parent):
