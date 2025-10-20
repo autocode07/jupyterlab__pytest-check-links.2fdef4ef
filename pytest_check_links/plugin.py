@@ -117,11 +117,10 @@ class CheckLinks(pytest.File):
         return publish_parts(rst, writer_name='html')['html_body']
 
     def _items_from_notebook(self):
-        """Yield LinkItems from a notebook"""
-        import nbformat
-        from nbconvert.filters import markdown2html
 
         nb = nbformat.read(str(self.fspath), as_version=4)
+        from nbconvert.filters import markdown2html
+        """Yield LinkItems from a notebook"""
         for cell_num, cell in enumerate(nb.cells):
             if cell.cell_type != 'markdown':
                 continue
@@ -130,6 +129,7 @@ class CheckLinks(pytest.File):
             basename = 'Cell %i' % cell_num
             for item in links_in_html(basename, self, html):
                 yield item
+        import nbformat
 
     def collect(self):
         path = self.fspath
