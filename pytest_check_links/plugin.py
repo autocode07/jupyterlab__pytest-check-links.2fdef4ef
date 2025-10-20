@@ -207,21 +207,6 @@ class LinkItem(pytest.Item):
         parsed (xml.etree.ElementTree.Element): The parsed HTML
         description (str, optional): The description to be used in the report header
     """
-    def __init__(self, name=None, parent=None, target=None, parsed=None, description=''):
-        super(LinkItem, self).__init__(name, parent)
-        self.target = target
-        self.parsed = parsed
-        self.description = description or '{}: {}'.format(self.fspath, target)
-
-    def repr_failure(self, excinfo):
-        exc = excinfo.value
-        if isinstance(exc, BrokenLinkError):
-            return '{}: {}'.format(exc.url, exc.error)
-        else:
-            return super(LinkItem, self).repr_failure(excinfo)
-
-    def reportinfo(self):
-        return self.fspath, 0, self.description
 
     def sleep(self, headers):
         """Handle responses or errors with a Retry-After header.
@@ -248,22 +233,13 @@ class LinkItem(pytest.Item):
 
         return True
 
-    def handle_anchor(self, parsed, anchor):
-        """Verify an anchor exists in the parsed HTML
-        """
-        anchors = set(parsed.findall('*//a[@name="{}"]'.format(anchor)))
-        anchors |= set(parsed.findall('*//*[@id="{}"]'.format(anchor)))
-
-        if not anchors:
-            raise BrokenLinkError(self.target, "Missing anchor: %s" % anchor)
-
-        if len(anchors) > 1:
-            raise BrokenLinkError(
-                self.target,
-                "Ambiguous anchor: %d (found %s)" % (
-                    len(anchors), anchor
-                )
-            )
+    def reportinfo(self):
+        return self.fspath, 0, self.description
+    def __init__(self, name=None, parent=None, target=None, parsed=None, description=''):
+        super(LinkItem, self).__init__(name, parent)
+        self.target = target
+        self.parsed = parsed
+        self.description = description or '{}: {}'.format(self.fspath, target)
 
     def fetch_with_retries(self, url, retries=3):
         """Fetch a URL, optionally retrying after a delay (by header)
@@ -293,16 +269,29 @@ class LinkItem(pytest.Item):
 
         return response
 
-    def uncache_url(self, url):
-        uncached = False
-        session = self.parent.requests_session
-        if hasattr(session, "cache"):
-            request = Request('GET', url, headers=session.headers).prepare()
-            key = session.cache.create_key(request)
-            if session.cache.has_key(key):
-                session.cache.delete(key)
-                uncached = True
-        return uncached
+    def repr_failure(self, excinfo):
+        exc = excinfo.value
+        if isinstance(exc, BrokenLinkError):
+            return '{}: {}'.format(exc.url, exc.error)
+        else:
+            return super(LinkItem, self).repr_failure(excinfo)
+
+    def handle_anchor(self, parsed, anchor):
+        """Verify an anchor exists in the parsed HTML
+        """
+        anchors = set(parsed.findall('*//a[@name="{}"]'.format(anchor)))
+        anchors |= set(parsed.findall('*//*[@id="{}"]'.format(anchor)))
+
+        if not anchors:
+            raise BrokenLinkError(self.target, "Missing anchor: %s" % anchor)
+
+        if len(anchors) > 1:
+            raise BrokenLinkError(
+                self.target,
+                "Ambiguous anchor: %d (found %s)" % (
+                    len(anchors), anchor
+                )
+            )
 
     def runtest(self):
         url = self.target
@@ -346,6 +335,17 @@ class LinkItem(pytest.Item):
             if not exists:
                 target_path = dirpath.join(url_path)
                 raise BrokenLinkError(url, "No such file: %s" % target_path)
+
+    def uncache_url(self, url):
+        uncached = False
+        session = self.parent.requests_session
+        if hasattr(session, "cache"):
+            request = Request('GET', url, headers=session.headers).prepare()
+            key = session.cache.create_key(request)
+            if session.cache.has_key(key):
+                session.cache.delete(key)
+                uncached = True
+        return uncached
 
 
 def extensions_str(extensions):
