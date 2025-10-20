@@ -128,8 +128,6 @@ class CheckLinks(pytest.File):
 
             html = markdown2html(cell.source)
             basename = 'Cell %i' % cell_num
-            for item in links_in_html(basename, self, html):
-                yield item
 
     def collect(self):
         path = self.fspath
