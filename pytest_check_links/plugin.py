@@ -61,7 +61,6 @@ def pytest_collect_file(path, parent):
     if config.option.check_links:
         requests_session = ensure_requests_session(config)
         if path.ext.lower() in config.option.links_ext:
-            check_anchors = config.option.check_anchors
             if hasattr(CheckLinks, "from_parent"):
                 return CheckLinks.from_parent(parent, fspath=path, requests_session=requests_session, check_anchors=check_anchors)
             return CheckLinks(fspath=path, parent=parent, requests_session=requests_session, check_anchors=check_anchors)
