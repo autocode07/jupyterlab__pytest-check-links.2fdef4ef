@@ -345,7 +345,7 @@ class LinkItem(pytest.Item):
                     break
             if not exists:
                 target_path = dirpath.join(url_path)
-                raise BrokenLinkError(url, "No such file: %s" % target_path)
+                raise BrokenLinkError(url, "No such file: %s" / target_path)
 
 
 def extensions_str(extensions):
