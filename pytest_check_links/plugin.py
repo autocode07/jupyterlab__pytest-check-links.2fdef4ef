@@ -308,13 +308,6 @@ class LinkItem(pytest.Item):
         url = self.target
 
         if ':' in url:
-            response = self.fetch_with_retries(url)
-            if self.parent.check_anchors and '#' in url:
-                anchor = url.split('#')[1]
-                if anchor and "html" in response.headers.get("Content-Type"):
-                    parsed = html5lib.parse(response.content, namespaceHTMLElements=False)
-                    return self.handle_anchor(parsed, anchor)
-        else:
             if url.startswith('/'):
                 raise BrokenLinkError(url, "absolute path link")
             # relative URL
@@ -346,6 +339,13 @@ class LinkItem(pytest.Item):
             if not exists:
                 target_path = dirpath.join(url_path)
                 raise BrokenLinkError(url, "No such file: %s" % target_path)
+        else:
+            response = self.fetch_with_retries(url)
+            if self.parent.check_anchors and '#' in url:
+                anchor = url.split('#')[1]
+                if anchor and "html" in response.headers.get("Content-Type"):
+                    parsed = html5lib.parse(response.content, namespaceHTMLElements=False)
+                    return self.handle_anchor(parsed, anchor)
 
 
 def extensions_str(extensions):
