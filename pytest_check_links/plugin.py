@@ -150,14 +150,16 @@ class CheckLinks(pytest.File):
 
 
 class BrokenLinkError(Exception):
+
     def __init__(self, url, error):
+        """TODO: Implement this function"""
+        super(BrokenLinkError, self).__init__(error)
         self.url = url
         self.error = error
 
     def __repr__(self):
-        return "<%s url=%s, error=%s>" % (
-            self.__class__.__name__, self.url, self.error
-        )
+        """TODO: Implement this function"""
+        return f"BrokenLinkError(url={self.url!r}, error={self.error!r})"
 
 
 def links_in_html(base_name, parent, html):
