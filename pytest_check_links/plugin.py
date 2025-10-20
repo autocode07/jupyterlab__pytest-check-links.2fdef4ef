@@ -228,25 +228,17 @@ class LinkItem(pytest.Item):
 
         https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.37
         """
-        if headers is None:
-            return False
-
-        header = headers.get('Retry-After')
-
-        if header is None:
-            return False
-
-        if header == '1m0s':
-            sleep_time = 60
-        else:
+        retry_after = headers.get('Retry-After')
+        if retry_after:
             try:
-                sleep_time = int(header)
-            except ValueError:
-                sleep_time = 10
-
-        time.sleep(sleep_time)
-
-        return True
+                # Try to parse as seconds (integer)
+                sleep_time = int(retry_after)
+                time.sleep(sleep_time)
+                return True
+            except (ValueError, TypeError):
+                # If parsing fails, don't sleep but still indicate we found the header
+                pass
+        return False
 
     def handle_anchor(self, parsed, anchor):
         """Verify an anchor exists in the parsed HTML
