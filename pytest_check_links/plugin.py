@@ -305,47 +305,8 @@ class LinkItem(pytest.Item):
         return uncached
 
     def runtest(self):
-        url = self.target
-
-        if ':' in url:
-            response = self.fetch_with_retries(url)
-            if self.parent.check_anchors and '#' in url:
-                anchor = url.split('#')[1]
-                if anchor and "html" in response.headers.get("Content-Type"):
-                    parsed = html5lib.parse(response.content, namespaceHTMLElements=False)
-                    return self.handle_anchor(parsed, anchor)
-        else:
-            if url.startswith('/'):
-                raise BrokenLinkError(url, "absolute path link")
-            # relative URL
-            anchor = None
-            if '?' in url:
-                url = url.split('?')[0]
-            if '#' in url:
-                url, anchor = url.split('#')
-
-            if not url and anchor:
-                if self.parent.check_anchors:
-                    self.handle_anchor(self.parsed, anchor)
-                return
-
-            url_path = unquote(url).replace('/', os.path.sep)
-            dirpath = self.fspath.dirpath()
-            exists = False
-            for ext in supported_extensions:
-                rel_path = url_path.replace('.html', ext)
-                target_path = dirpath.join(rel_path)
-                if target_path.exists():
-                    exists = True
-                    # only check anchors in html for now
-                    if ext == ".html" and anchor and self.parent.check_anchors:
-                        with target_path.open() as fpt:
-                            parsed = html5lib.parse(fpt, namespaceHTMLElements=False)
-                            return self.handle_anchor(parsed, anchor)
-                    break
-            if not exists:
-                target_path = dirpath.join(url_path)
-                raise BrokenLinkError(url, "No such file: %s" % target_path)
+        """TODO: Implement this function"""
+        pass
 
 
 def extensions_str(extensions):
