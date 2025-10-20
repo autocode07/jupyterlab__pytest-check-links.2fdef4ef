@@ -239,10 +239,7 @@ class LinkItem(pytest.Item):
         if header == '1m0s':
             sleep_time = 60
         else:
-            try:
-                sleep_time = int(header)
-            except ValueError:
-                sleep_time = 10
+            pass
 
         time.sleep(sleep_time)
 
