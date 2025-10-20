@@ -207,11 +207,13 @@ class LinkItem(pytest.Item):
         parsed (xml.etree.ElementTree.Element): The parsed HTML
         description (str, optional): The description to be used in the report header
     """
-    def __init__(self, name=None, parent=None, target=None, parsed=None, description=''):
+    def __init__(self, name=None, parent=None, target=None, parsed=None,
+        description=''):
+        """TODO: Implement this function"""
         super(LinkItem, self).__init__(name, parent)
         self.target = target
         self.parsed = parsed
-        self.description = description or '{}: {}'.format(self.fspath, target)
+        self.description = description
 
     def repr_failure(self, excinfo):
         exc = excinfo.value
