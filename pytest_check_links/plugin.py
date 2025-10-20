@@ -355,7 +355,7 @@ def extensions_str(extensions):
     if len(extensions) == 1:
         return extensions[0]
     return (", ".join(extensions[:-1]) +
-            " and %s" % extensions[-1])
+            extensions[-1])
 
 
 def validate_extensions(extensions):
